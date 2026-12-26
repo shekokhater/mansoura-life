@@ -313,7 +313,7 @@ const GROUND = {
   wall: 776,            /* السور */
   water: 806            /* النيل */
 };
-const START = { x: 640, y: 392 };
+const START = { x: 640, y: 408 };
 
 const SKINS  = ['#f0c9a6', '#dfa877', '#b57b4f', '#7c4a2d'];
 const HAIRS  = ['#15110f', '#3b2417', '#6d4520', '#d9b26a'];
@@ -425,6 +425,34 @@ const NPCS = [
     lines:['ممنوع الدخول لغير الأعضاء. بس لو معاك تصريح، اتفضل.',
            'الحفلات هنا بتبدأ ٩ بالليل وبتخلص ٢.',
            'أنا واقف هنا من ١٠ سنين. شوفت كل حاجة.'] },
+  { id:'tarek', name:'طارق', role:'بيشتغل في محل', kind:'walk', x:500, y:GROUND.walkTop+70, range:240, speed:38, pal:1,
+    lines:['أنا بفتح المحل ١٠ الصبح وبقفل ١٢ بالليل. مفيش أجازة.',
+           'الشغل في المشاية محتاج نفس طويل.',
+           'إنت لسه بتبدأ؟ خد بالك من فلوسك.'] },
+  { id:'hanan', name:'حنان', role:'أم بتتمشى', kind:'walk', x:1000, y:GROUND.walkTop+64, range:200, speed:30, pal:0,
+    lines:['الولاد بيجروا في الشارع والعربيات بسرعة. ربنا يستر.',
+           'أنا بجي أمشي هنا كل يوم بعد المغرب.',
+           'المشاية أحلى حاجة في المنصورة بالليل.'] },
+  { id:'adel', name:'عادل', role:'سواق ميكروباص', kind:'walk', x:1600, y:GROUND.roadBot-70, range:300, speed:44, pal:3,
+    lines:['أنا بسيب الميكروباص هنا وبقعد أشرب شاي.',
+           'الطريق من المحطة لهنا ١٠ دقايق لو مفيش زحمة.',
+           'لو محتاج مشوار، أنا واقف هناك.'] },
+  { id:'shabab1', name:'شباب', role:'قاعدين على السور', kind:'sit', place:'vova', dx:-120, dy:150, pal:0,
+    lines:['إحنا قاعدين نتفرج على النيل. مفيش أحسن من كده ببلاش.',
+           'كل واحد فينا بيشتغل الصبح وبيلاقي هنا.',
+           'تعالى اقعد معانا، بس هتجيب شاي.'] },
+  { id:'shabab2', name:'شباب', role:'قاعدين على السور', kind:'sit', place:'stereo', dx:130, dy:160, pal:2,
+    lines:['أنا نفسي أسافر. بس الأهل مش موافقين.',
+           'المنصورة حلوة، بس الشغل فيها قليل.',
+           'ربنا يسهّل.'] },
+  { id:'nagwa', name:'نجوى', role:'بتشتغل في محل حلويات', kind:'walk', x:2900, y:GROUND.walkTop+66, range:220, speed:34, pal:1,
+    lines:['الحلويات اللي في الفاترينة بتخلص قبل ١٢.',
+           'أنا بشتغل هنا من ٣ سنين. بقيت أعرف كل زبون.',
+           'لو عايز تشتغل في حلويات، قوللي.'] },
+  { id:'mina', name:'مينا', role:'طالب في الجامعة', kind:'walk', x:3400, y:GROUND.walkTop+72, range:260, speed:40, pal:3,
+    lines:['أنا في كلية الهندسة. المشروع خلصان؟ لأ.',
+           'أنا بذاكر على القهوة. أحسن من البيت.',
+           'بعد التخرج نفسي أشتغل في شركة كبيرة.'] },
   { id:'koshk', name:'صاحب الكشك', role:'كشك', kind:'stand', place:'tawhid', dx:-120, dy:110, pal:0,
     lines:['عندي شاي ونسكافيه وعصير. اختار.',
            'الشاي بجنيهين. النسكافيه بخمسة. عيش.',
@@ -583,6 +611,18 @@ function buildStatic(){
     c.fillStyle='rgba('+col+','+(0.03+Math.random()*0.13)+')';
     c.fillRect(x,y,8+Math.random()*60,1.4);
   }
+  /* انعكاس يافطات الكافيهات على الماية */
+  PLACES.forEach(function(p){
+    if (p.kind !== 'cafe' && p.kind !== 'club' && p.kind !== 'juice') return;
+    const cx = p.x + p.w/2;
+    const rg3 = c.createLinearGradient(cx, GROUND.water, cx, GROUND.water+230);
+    rg3.addColorStop(0, hexA(p.neon,.20)); rg3.addColorStop(.5, hexA(p.neon,.06)); rg3.addColorStop(1, hexA(p.neon,0));
+    c.fillStyle = rg3; c.fillRect(cx-30, GROUND.water, 60, 230);
+    for (let i=0;i<26;i++){
+      c.fillStyle = hexA(p.neon, 0.05+Math.random()*0.12);
+      c.fillRect(cx-26+Math.random()*52, GROUND.water+Math.random()*220, 10+Math.random()*30, 1.2);
+    }
+  });
   /* أعمدة نور منعكسة تحت كل لمبة */
   for (let x=260; x<W; x+=260){
     const rg2 = c.createLinearGradient(x, GROUND.water, x, GROUND.water+150);
@@ -611,8 +651,8 @@ function buildStatic(){
   for (let x=260; x<W; x+=260){ drawLamp(c, x); }
 
   /* عربيات واقفة على الرصيفين */
-  for (let x=140; x<W; x+=300){ drawCar(c, x, GROUND.roadTop+30, 1, '#20222c'); }
-  for (let x=300; x<W; x+=340){ drawCar(c, x, GROUND.roadBot-30, -1, '#1b1d26'); }
+  for (let x=140; x<W; x+=232){ drawCar(c, x, GROUND.roadTop+30, 1, '#20222c'); }
+  for (let x=300; x<W; x+=262){ drawCar(c, x, GROUND.roadBot-30, -1, '#1b1d26'); }
 
   /* موتوسيكلات وأكشاك وبنشات */
   drawStreetProps(c);
@@ -745,6 +785,13 @@ function drawStreetProps(c){
     c.fillStyle='rgba(233,199,119,.35)'; rr(c, x+5, GROUND.walkTop+10, 50, 12, 5); c.fill();
     c.fillStyle='rgba(255,214,150,.14)'; c.fillRect(x+5, GROUND.walkTop+24, 50, 34);
     c.fillStyle='rgba(255,228,175,.95)'; c.beginPath(); c.arc(x+30, GROUND.walkTop+4, 3, 0, 7); c.fill();
+  }
+  /* خط عبر (crosswalk) */
+  for (let cx=1500; cx<WORLD.w; cx+=1900){
+    for (let i=0;i<9;i++){
+      c.fillStyle='rgba(240,235,220,.20)';
+      c.fillRect(cx+i*16, GROUND.roadTop+10, 9, GROUND.roadBot-GROUND.roadTop-20);
+    }
   }
   /* موتوسيكلات */
   for (let x=760; x<WORLD.w; x+=920){ drawScooter(c, x, GROUND.walkTop+96); }
